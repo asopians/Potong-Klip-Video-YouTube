@@ -1,4 +1,4 @@
-# Potong Klip YouTube Otomatis
+# Potong Klip Video YouTube
 
 Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video channel sendiri.
 
@@ -9,7 +9,7 @@ Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video c
 - Monetisasi, promosi berbayar, rating iklan, visibilitas
 
 ## Download
-[**Download ZIP versi terbaru**](https://github.com/asopians/Potong-Klip-YouTube/releases/latest/download/Potong-Klip-YouTube.zip)
+[**Download ZIP versi terbaru**](https://github.com/asopians/Potong-Klip-Video-YouTube/releases/latest/download/Potong-Klip-Video-YouTube.zip)
 
 ## Pasang
 1. Download ZIP di atas lalu ekstrak, jangan hapus foldernya
