@@ -8,9 +8,13 @@ Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video c
 - Judul + thumbnail berurutan, judul ke deskripsi
 - Monetisasi, promosi berbayar, rating iklan, visibilitas
 
+## Download
+[**Download ZIP versi terbaru**](https://github.com/asopians/Potong-Klip-YouTube/releases/latest/download/Potong-Klip-YouTube.zip)
+
 ## Pasang
-1. Buka `chrome://extensions`, nyalakan **Mode developer**
-2. **Muat yang belum dibuka** (Load unpacked), pilih folder ini
+1. Download ZIP di atas lalu ekstrak, jangan hapus foldernya
+2. Buka `chrome://extensions`, nyalakan **Mode developer**
+3. **Muat yang belum dibuka** (Load unpacked), pilih folder ini
 
 ## Pakai
 Klik ikon extension, isi setelan, lalu **Mulai**. Coba **Mode uji** dulu.
