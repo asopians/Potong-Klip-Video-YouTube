@@ -1,0 +1,88 @@
+const $ = (i) => document.getElementById(i);
+const F = ['ids', 'h', 'm', 'diff', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo'];
+const C = ['repeat', 'monet', 'rating'];
+chrome.storage.local.get('form').then(async ({ form = {} }) => {
+  F.forEach((k) => { if (form[k] != null && typeof form[k] !== 'boolean') $(k).value = form[k]; });
+  C.forEach((k) => { if (form[k] != null) $(k).checked = !!form[k]; });
+  summary();
+  if (!$('ids').value) {
+    const v = new URLSearchParams(location.search).get('v');
+    if (v) { $('ids').value = v; summary(); }
+  }
+});
+
+// ---------- Judul & thumbnail ----------
+let items = []; // {id, title, img}
+const saveItems = () => chrome.storage.local.set({ items });
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+function drawItems() {
+  if (!items.length) { $('items').replaceChildren(el('div', 'empty', 'Belum ada judul. Judul dan thumbnail tidak akan diubah.')); return; }
+  $('items').replaceChildren(...items.map((it, n) => {
+    const row = el('div', 'row');
+    const th = el('div', 'th'); if (it.img) { const im = el('img'); im.alt = ''; im.src = it.img; th.append(im); }
+    const t = el('input'); t.type = 'text'; t.maxLength = 100; t.value = it.title; t.placeholder = 'Judul'; t.setAttribute('aria-label', 'Judul ' + (n + 1));
+    t.oninput = () => { it.title = t.value; saveItems(); };
+    const pic = el('button', '', it.img ? 'Ganti' : 'Thumbnail');
+    pic.onclick = () => { target = it; $('files').multiple = false; $('files').click(); };
+    const del = el('button', 'del', 'Hapus');
+    del.onclick = () => { items = items.filter((x) => x !== it); saveItems(); drawItems(); };
+    row.append(el('span', 'no', String(n + 1)), th, t, pic, del);
+    return row;
+  }));
+}
+let target = null;
+$('add').onclick = () => { items.push({ id: crypto.randomUUID(), title: '', img: '' }); saveItems(); drawItems(); };
+$('addImg').onclick = () => { target = null; $('files').multiple = true; $('files').click(); };
+$('files').onchange = async () => {
+  for (const f of [...$('files').files]) {
+    if (f.size > 2 * 1024 * 1024) { alert(`${f.name}: lebih dari 2 MB, dilewati`); continue; }
+    const img = await new Promise((ok, no) => { const x = new FileReader(); x.onload = () => ok(x.result); x.onerror = no; x.readAsDataURL(f); });
+    if (target) target.img = img;
+    else items.push({ id: crypto.randomUUID(), title: f.name.replace(/\.[^.]+$/, '').replace(/[<>_]/g, ' ').trim().slice(0, 100), img });
+  }
+  $('files').value = '';
+  await saveItems(); drawItems();
+};
+chrome.storage.local.get(['items', 'form']).then((s) => {
+  items = s.items || (s.form?.titles || '').split('\n').map((x) => x.trim()).filter(Boolean).map((title) => ({ id: crypto.randomUUID(), title, img: '' }));
+  drawItems();
+});
+document.addEventListener('input', () => chrome.storage.local.set({ form: Object.fromEntries([...F.map((k) => [k, $(k).value]), ...C.map((k) => [k, $(k).checked])]) }));
+$('start').onclick = () => {
+  const n = (k) => Math.max(0, Number($(k).value) || 0);
+  const ids = parseIds();
+  const base = Math.round(n('h') * 3600 + n('m') * 60), diff = Math.round(n('diff') * 60);
+  if (!ids.length) return alert('Isi minimal 1 video.');
+  if (!base) return alert('Isi durasi klip.');
+  const use = items.filter((x) => x.title.trim() || x.img).map((x) => ({ id: x.id, title: x.title.trim() }));
+  const bad = use.find((x) => x.title.length > 100 || /[<>]/.test(x.title));
+  if (bad) return alert('Judul maksimal 100 karakter, tanpa < atau >:\n' + bad.title);
+  if ($('descMode').value === 'replace' && !$('descWord').value.trim()) return alert('Isi kata yang diganti.');
+  chrome.runtime.sendMessage({ type: 'START', repeat: $('repeat').checked, items: use, descMode: $('descMode').value, descWord: $('descWord').value.trim(), visibility: $('visibility').value, promo: $('promo').value, monet: $('monet').checked, rating: $('rating').checked, ids, base, diff, count: Math.max(1, Math.floor(n('count'))), startAt: Math.round(n('startAt') * 60), test: $('test').checked });
+};
+$('stop').onclick = () => chrome.runtime.sendMessage({ type: 'STOP' });
+$('reset').onclick = () => confirm('Hapus catatan klip? Pemotongan akan mulai dari awal lagi.') && chrome.runtime.sendMessage({ type: 'RESET' });
+const parseIds = () => [...new Set($('ids').value.split(/\s+/).map((s) => (s.match(/(?:video\/|v=|youtu\.be\/|live\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/))?.[1]).filter(Boolean))];
+function summary() {
+  const n = (k) => Math.max(0, Number($(k).value) || 0);
+  const f = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.round(s) % 60).padStart(2, '0')}`;
+  const base = n('h') * 3600 + n('m') * 60, v = parseIds().length, c = Math.max(1, Math.floor(n('count')));
+  const b = (t) => el('b', '', t);
+  $('sumVid').replaceChildren(b(String(v)), ' video terbaca');
+  $('sumDur').replaceChildren('Tiap klip ', b(`${f(base)} sampai ${f(base + Math.max(0, n('diff') * 60 - 2))}`), ', maksimal ', b(`${v * c} klip`));
+  $('wordBox').hidden = $('descMode').value !== 'replace';
+}
+document.addEventListener('input', summary);
+async function render() {
+  const { state } = await chrome.storage.local.get('state');
+  const run = !!state?.running, log = $('log');
+  $('start').disabled = run; $('stop').disabled = !run;
+  $('status').textContent = run ? 'Berjalan' : 'Siap'; $('status').classList.toggle('on', run);
+  $('nDone').textContent = state?.done || 0; $('nFail').textContent = state?.failed || 0;
+  const lines = state?.log || [];
+  log.replaceChildren(...(lines.length ? lines : ['Log muncul di sini setelah Mulai.']).map((x) => el('div',
+    /GAGAL|PERIKSA|Berhenti/.test(x) ? 'bad' : /Percobaan|tidak ditemukan|tidak cukup/.test(x) ? 'warn' : /Disimpan|Selesai/.test(x) ? 'ok' : '', x)));
+  log.scrollTop = log.scrollHeight;
+}
+render();
+chrome.storage.onChanged.addListener((c) => { if (c.state) render(); });

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Potong Klip YouTube</title>
+<style>
+:root{color-scheme:light dark;--bg:#f3f5f4;--card:#fff;--ink:#14201c;--mut:#5d6b66;--line:#d9e0dd;--field:#f7f9f8;--ac:#0b7a5c;--acink:#fff;--soft:#dff1ea;--bad:#b3322b;--warn:#8a5a00}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1513;--card:#161f1c;--ink:#e8f0ed;--mut:#93a49e;--line:#2a3732;--field:#101916;--ac:#3fcf9f;--acink:#06261b;--soft:#173a2e;--bad:#ff8b82;--warn:#f0bd5b}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 system-ui,sans-serif}
+header{position:sticky;top:0;z-index:2;background:var(--card);border-bottom:1px solid var(--line)}
+.bar{max-width:1180px;margin:auto;padding:12px 20px;display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+h1{font-size:18px;margin:0;letter-spacing:-.01em}
+h2{font-size:15px;margin:0 0 12px}
+.pill{padding:3px 11px;border-radius:99px;background:var(--field);border:1px solid var(--line);color:var(--mut);font-size:13px}
+.pill.on{background:var(--soft);color:var(--ac);border-color:transparent}
+.num{font-variant-numeric:tabular-nums;color:var(--mut)}.num b{color:var(--ink);font-size:16px}
+.sp{flex:1}.go{display:flex;gap:8px;flex-wrap:wrap}
+main{max-width:1180px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
+.col{display:grid;gap:16px;min-width:0}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.f{margin-bottom:12px}.f:last-child{margin-bottom:0}
+.f>label{display:block;color:var(--mut);font-size:13px;margin-bottom:4px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+input[type=number],input[type=text],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+textarea{min-height:84px;resize:vertical}
+.u{display:flex;align-items:center;gap:6px;color:var(--mut)}.u input{min-width:0}
+:focus-visible{outline:2px solid var(--ac);outline-offset:1px}
+button{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer}
+button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;cursor:default}
+#start{background:var(--ac);border-color:var(--ac);color:var(--acink);font-weight:600;padding-inline:22px}
+#stop:not(:disabled){color:var(--bad);border-color:var(--bad)}
+.hint{color:var(--mut);font-size:13px;margin:10px 0 0}.hint b{color:var(--ac)}
+.row{display:grid;grid-template-columns:24px 96px minmax(0,1fr) auto auto;gap:8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}.row .no{color:var(--mut);text-align:right;font-variant-numeric:tabular-nums}
+.th{width:96px;aspect-ratio:16/9;border-radius:6px;overflow:hidden;background:var(--field);border:1px dashed var(--line)}
+.th img{width:100%;height:100%;object-fit:cover;display:block}
+.del{color:var(--bad)}
+.empty{color:var(--mut);padding:14px;border:1px dashed var(--line);border-radius:8px;text-align:center}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.sw{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer}
+.sw input{appearance:none;flex:none;width:36px;height:20px;margin:1px 0 0;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .15s}
+.sw input::after{content:"";position:absolute;inset:2px auto 2px 2px;width:16px;border-radius:50%;background:#fff;transition:transform .15s}
+.sw input:checked{background:var(--ac)}.sw input:checked::after{transform:translateX(16px)}
+.sw small{display:block;color:var(--mut)}
+#log{margin:0;height:340px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#log .ok{color:var(--ac)}#log .bad{color:var(--bad)}#log .warn{color:var(--warn)}
+[hidden]{display:none!important}
+@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.row{grid-template-columns:20px 72px minmax(0,1fr)}.th{width:72px}.row button{grid-column:span 1}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<header><div class="bar">
+<h1>Potong Klip YouTube</h1><span id="status" class="pill">Siap</span>
+<span class="num"><b id="nDone">0</b> berhasil</span><span class="num"><b id="nFail">0</b> gagal</span>
+<span class="sp"></span>
+<div class="go"><button id="reset">Reset catatan</button><button id="stop">Stop</button><button id="start">Mulai</button></div>
+</div></header>
+<main>
+<div class="col">
+<section><h2>Video master</h2>
+<div class="f"><label for="ids">URL atau ID, satu per baris. Dipotong bergantian sesuai urutan.</label><textarea id="ids" placeholder="https://youtu.be/..."></textarea></div>
+<p class="hint" id="sumVid"></p></section>
+<section><h2>Durasi dan jumlah</h2>
+<div class="grid">
+<div class="f"><label for="h">Durasi minimum</label><div class="u"><input id="h" type="number" min="0" value="1">jam<input id="m" type="number" min="0" max="59" value="0" aria-label="Menit">mnt</div></div>
+<div class="f"><label for="diff">Selisih acak maksimum</label><div class="u"><input id="diff" type="number" min="0" value="10">mnt</div></div>
+<div class="f"><label for="count">Klip per video</label><input id="count" type="number" min="1" value="1"></div>
+<div class="f"><label for="startAt">Mulai dari menit ke</label><input id="startAt" type="number" min="0" value="0"></div>
+</div>
+<label class="sw"><input id="repeat" type="checkbox" checked><span>Ulang kalau video habis<small>Mulai dari titik acak, jadi isi klip bisa sama.</small></span></label>
+<p class="hint" id="sumDur"></p></section>
+<section><h2>Judul dan thumbnail</h2>
+<div id="items"></div>
+<div class="acts"><button id="add">+ Tambah judul</button><button id="addImg">+ Tambah thumbnail</button></div>
+<p class="hint">Dipakai urut dari atas, lalu berulang. Judul thumbnail diambil dari nama file.</p>
+<input id="files" type="file" accept="image/png,image/jpeg" multiple hidden></section>
+</div>
+<div class="col">
+<section><h2>Setelan upload</h2>
+<div class="f"><label for="descMode">Judul di deskripsi</label><select id="descMode"><option value="">Tidak diubah</option><option value="top">Taruh paling atas</option><option value="replace">Ganti kata</option></select></div>
+<div class="f" id="wordBox"><label for="descWord">Kata yang diganti judul</label><input id="descWord" type="text"></div>
+<div class="f"><label for="visibility">Visibilitas</label><select id="visibility"><option value="">Biarkan</option><option value="PRIVATE">Pribadi</option><option value="UNLISTED">Tidak publik</option><option value="PUBLIC">Publik</option></select></div>
+<div class="f"><label for="promo">Promosi berbayar</label><select id="promo"><option value="">Biarkan</option><option value="yes">Ya</option><option value="no">Tidak</option></select></div>
+<label class="sw"><input id="monet" type="checkbox"><span>Aktifkan monetisasi</span></label>
+<label class="sw"><input id="rating" type="checkbox"><span>Kirim rating iklan<small>Memilih "Tidak satu pun di atas". Hanya untuk video yang aman.</small></span></label>
+<label class="sw"><input id="test" type="checkbox"><span>Mode uji<small>Memilih waktu saja, tidak membuat draf.</small></span></label></section>
+<section><h2>Log</h2><pre id="log" tabindex="0"></pre></section>
+</div>
+</main>
+<script src="popup.js"></script>
+</html>
