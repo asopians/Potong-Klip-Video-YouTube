@@ -23,3 +23,6 @@ Klik ikon extension, isi setelan, lalu **Mulai**. Coba **Mode uji** dulu.
 - Rating "Tidak satu pun di atas" adalah pernyataan Anda ke YouTube. Pakai hanya untuk video yang aman.
 - "Ulang kalau video habis" bisa membuat klip dengan isi yang sama.
 - Kalau tampilan Studio berubah, selector di `content.js` perlu disesuaikan.
+
+## Pembuat
+Dibuat oleh [asopians](https://github.com/asopians)
