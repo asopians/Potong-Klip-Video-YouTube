@@ -110,7 +110,7 @@ async function run(c) {
         const it = nextItem(c.items);
         const title = it?.title || '';
         await log('Draf dibuat' + (title ? `, judul: ${title}` : ''));
-        const w = await ask({ type: 'WIZARD', title, itemId: it?.id, descMode: c.descMode, descWord: c.descWord, promo: c.promo, monet: c.monet, rating: c.rating, visibility: c.visibility }, 420000);
+        const w = await ask({ type: 'WIZARD', title, itemId: it?.id, descMode: c.descMode, descWord: c.descWord, promo: c.promo, ai: c.ai, monet: c.monet, rating: c.rating, visibility: c.visibility }, 420000);
         if (!w || w.error) { state.failed++; tabId = null; throw new Error(`PERIKSA MANUAL: ${w?.error || 'tidak ada jawaban'}. Draf sudah ada, lanjutkan manual di tab itu.`); }
         state.done++;
         await log('Disimpan: ' + w.msg);
@@ -122,6 +122,9 @@ async function run(c) {
   await log(`Selesai. Berhasil ${state.done}, gagal ${state.failed}.`);
 }
 chrome.storage.local.get('state').then(({ state: s }) => { if (s?.running && !state) chrome.storage.local.set({ state: { ...s, running: false } }); });
+chrome.runtime.onInstalled.addListener(({ reason }) => { // hanya saat pertama dipasang
+  if (reason === 'install') chrome.tabs.create({ url: 'popup.html?welcome=1' });
+});
 chrome.action.onClicked.addListener((t) => { // halaman penuh, supaya pemilih file tidak menutupnya
   const v = t.url?.match(/\/video\/([\w-]{11})/)?.[1];
   const base = chrome.runtime.getURL('popup.html');

@@ -13,15 +13,15 @@ h2{font-size:15px;margin:0 0 12px}
 .pill.on{background:var(--soft);color:var(--ac);border-color:transparent}
 .num{font-variant-numeric:tabular-nums;color:var(--mut)}.num b{color:var(--ink);font-size:16px}
 .sp{flex:1}.go{display:flex;gap:8px;flex-wrap:wrap}
-main{max-width:1180px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:start}
-.col{display:grid;gap:16px;min-width:0}
+main{max-width:1180px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:16px;align-items:stretch}
+.col{display:grid;gap:16px;min-width:0;align-content:start}.side{align-content:stretch}
 section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
 .f{margin-bottom:12px}.f:last-child{margin-bottom:0}
 .f>label{display:block;color:var(--mut);font-size:13px;margin-bottom:4px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:12px}
 input[type=number],input[type=text],textarea,select{width:100%;font:inherit;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
 textarea{min-height:84px;resize:vertical}
-.u{display:flex;align-items:center;gap:6px;color:var(--mut)}.u input{min-width:0}
+.u{display:flex;align-items:center;gap:6px;color:var(--mut)}.u input{min-width:72px;flex:1}
 :focus-visible{outline:2px solid var(--ac);outline-offset:1px}
 button{font:inherit;color:inherit;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:8px 13px;cursor:pointer}
 button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;cursor:default}
@@ -40,8 +40,11 @@ button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;c
 .sw input::after{content:"";position:absolute;inset:2px auto 2px 2px;width:16px;border-radius:50%;background:#fff;transition:transform .15s}
 .sw input:checked{background:var(--ac)}.sw input:checked::after{transform:translateX(16px)}
 .sw small{display:block;color:var(--mut)}
-#log{margin:0;height:340px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+#log{margin:0;flex:1 1 0;min-height:180px;overflow:auto;background:var(--field);border:1px solid var(--line);border-radius:8px;padding:10px;font:12px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
 #log .ok{color:var(--ac)}#log .bad{color:var(--bad)}#log .warn{color:var(--warn)}
+dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px))}dialog::backdrop{background:#0009}dialog p{margin:0}.cta{background:var(--ac);color:var(--acink);font-weight:600;text-decoration:none;border-radius:8px;padding:8px 16px}
+footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--card);border-top:1px solid var(--line);color:var(--mut);padding:10px 20px}footer b{color:var(--ink)}footer a{color:var(--ac);font-weight:600}
+.side{grid-template-rows:auto 1fr}.logbox{display:flex;flex-direction:column;min-height:260px}
 [hidden]{display:none!important}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.row{grid-template-columns:20px 72px minmax(0,1fr)}.th{width:72px}.row button{grid-column:span 1}}
@@ -73,17 +76,25 @@ button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;c
 <p class="hint">Dipakai urut dari atas, lalu berulang. Judul thumbnail diambil dari nama file.</p>
 <input id="files" type="file" accept="image/png,image/jpeg" multiple hidden></section>
 </div>
-<div class="col">
+<div class="col side">
 <section><h2>Setelan upload</h2>
 <div class="f"><label for="descMode">Judul di deskripsi</label><select id="descMode"><option value="">Tidak diubah</option><option value="top">Taruh paling atas</option><option value="replace">Ganti kata</option></select></div>
 <div class="f" id="wordBox"><label for="descWord">Kata yang diganti judul</label><input id="descWord" type="text"></div>
 <div class="f"><label for="visibility">Visibilitas</label><select id="visibility"><option value="">Biarkan</option><option value="PRIVATE">Pribadi</option><option value="UNLISTED">Tidak publik</option><option value="PUBLIC">Publik</option></select></div>
 <div class="f"><label for="promo">Promosi berbayar</label><select id="promo"><option value="">Biarkan</option><option value="yes">Ya</option><option value="no">Tidak</option></select></div>
+<div class="f"><label for="ai">Penggunaan AI</label><select id="ai"><option value="">Biarkan</option><option value="yes">Ya, memakai AI</option><option value="no">Tidak</option></select></div>
 <label class="sw"><input id="monet" type="checkbox"><span>Aktifkan monetisasi</span></label>
 <label class="sw"><input id="rating" type="checkbox"><span>Kirim rating iklan<small>Memilih "Tidak satu pun di atas". Hanya untuk video yang aman.</small></span></label>
 <label class="sw"><input id="test" type="checkbox"><span>Mode uji<small>Memilih waktu saja, tidak membuat draf.</small></span></label></section>
-<section><h2>Log</h2><pre id="log" tabindex="0"></pre></section>
+<section class="logbox"><h2>Log</h2><pre id="log" tabindex="0"></pre></section>
 </div>
 </main>
+<footer>Dibuat oleh <b>asopians</b><span aria-hidden="true"> · </span><a href="https://mcs.sopian.web.id" target="_blank" rel="noopener">mcs.sopian.web.id</a></footer>
+<dialog id="promo-mcs">
+<h2>Semua channel YouTube Anda, rapi dalam satu layar</h2>
+<p>Managemen Channel by Sopian (MCS): pantau pendapatan, jadwalkan upload, terjemahkan video, dan live streaming 24 jam.</p>
+<div class="acts"><a class="cta" href="https://mcs.sopian.web.id" target="_blank" rel="noopener">Kunjungi mcs.sopian.web.id</a><button id="promoClose">Tutup</button></div>
+<p class="hint">Menutup otomatis dalam <span id="promoSec">10</span> detik</p>
+</dialog>
 <script src="popup.js"></script>
 </html>

@@ -1,5 +1,5 @@
 const $ = (i) => document.getElementById(i);
-const F = ['ids', 'h', 'm', 'diff', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo'];
+const F = ['ids', 'h', 'm', 'diff', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo', 'ai'];
 const C = ['repeat', 'monet', 'rating'];
 chrome.storage.local.get('form').then(async ({ form = {} }) => {
   F.forEach((k) => { if (form[k] != null && typeof form[k] !== 'boolean') $(k).value = form[k]; });
@@ -58,7 +58,7 @@ $('start').onclick = () => {
   const bad = use.find((x) => x.title.length > 100 || /[<>]/.test(x.title));
   if (bad) return alert('Judul maksimal 100 karakter, tanpa < atau >:\n' + bad.title);
   if ($('descMode').value === 'replace' && !$('descWord').value.trim()) return alert('Isi kata yang diganti.');
-  chrome.runtime.sendMessage({ type: 'START', repeat: $('repeat').checked, items: use, descMode: $('descMode').value, descWord: $('descWord').value.trim(), visibility: $('visibility').value, promo: $('promo').value, monet: $('monet').checked, rating: $('rating').checked, ids, base, diff, count: Math.max(1, Math.floor(n('count'))), startAt: Math.round(n('startAt') * 60), test: $('test').checked });
+  chrome.runtime.sendMessage({ type: 'START', repeat: $('repeat').checked, items: use, descMode: $('descMode').value, descWord: $('descWord').value.trim(), visibility: $('visibility').value, promo: $('promo').value, ai: $('ai').value, monet: $('monet').checked, rating: $('rating').checked, ids, base, diff, count: Math.max(1, Math.floor(n('count'))), startAt: Math.round(n('startAt') * 60), test: $('test').checked });
 };
 $('stop').onclick = () => chrome.runtime.sendMessage({ type: 'STOP' });
 $('reset').onclick = () => confirm('Hapus catatan klip? Pemotongan akan mulai dari awal lagi.') && chrome.runtime.sendMessage({ type: 'RESET' });
@@ -86,3 +86,14 @@ async function render() {
 }
 render();
 chrome.storage.onChanged.addListener((c) => { if (c.state) render(); });
+
+// Info MCS, muncul sebentar saat pertama dipasang
+if (new URLSearchParams(location.search).has('welcome')) {
+  history.replaceState(null, '', location.pathname); // refresh tidak memunculkannya lagi
+  const d = $('promo-mcs');
+  let s = 10;
+  const t = setInterval(() => { $('promoSec').textContent = --s; if (s <= 0) d.close(); }, 1000);
+  d.addEventListener('close', () => clearInterval(t));
+  $('promoClose').onclick = () => d.close();
+  d.showModal();
+}

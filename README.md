@@ -6,7 +6,7 @@ Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video c
 - Durasi minimum + selisih acak maksimum
 - Banyak video master, dipotong bergantian, satu tab per video
 - Judul + thumbnail berurutan, judul ke deskripsi
-- Monetisasi, promosi berbayar, rating iklan, visibilitas
+- Monetisasi, promosi berbayar, penggunaan AI, rating iklan, visibilitas
 
 ## Download
 [**Download ZIP versi terbaru**](https://github.com/asopians/Potong-Klip-Video-YouTube/releases/latest/download/Potong-Klip-Video-YouTube.zip)
@@ -25,4 +25,4 @@ Klik ikon extension, isi setelan, lalu **Mulai**. Coba **Mode uji** dulu.
 - Kalau tampilan Studio berubah, selector di `content.js` perlu disesuaikan.
 
 ## Pembuat
-Dibuat oleh [asopians](https://github.com/asopians)
+Dibuat oleh **asopians** · https://mcs.sopian.web.id

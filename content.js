@@ -138,6 +138,17 @@ async function setPromo(yes) {
   if (!find()) press(await stable(() => dlgBtn('toggle-button'), 10000, 'Setelan lanjutan tidak ditemukan'));
   await pick(await stable(find, 10000, 'Promosi berbayar tidak ditemukan'));
 }
+async function setAI(yes) {
+  const find = () => {
+    const l = [...document.querySelectorAll(`${D} #altered-content tp-yt-paper-radio-button`)].filter(vis);
+    return l.length === 2 ? l[yes ? 0 : 1] : null; // urutan di Studio: Ya, Tidak
+  };
+  if (!find()) {
+    const more = await stable(() => dlgBtn('toggle-button'), 10000, 'Setelan lanjutan tidak ditemukan');
+    if (!find()) press(more);
+  }
+  await pick(await stable(find, 10000, 'Pilihan penggunaan AI tidak ditemukan'));
+}
 async function setMonet() {
   press(await wait(() => q(`${D} ytcp-video-monetization ytcp-icon-button.edit-button`), 15000, 'Tombol monetisasi tidak ditemukan'));
   const ED = 'ytcp-video-monetization-edit-dialog';
@@ -203,7 +214,7 @@ async function setThumb(itemId) {
   await wait(() => srcs() !== before, 30000, 'Thumbnail tidak masuk');
   return true;
 }
-async function wizard({ itemId, descMode, descWord, title, promo, monet, rating, visibility }) {
+async function wizard({ itemId, descMode, descWord, title, promo, ai, monet, rating, visibility }) {
   await wait(() => inDlg('#title-textarea #textbox'), 30000, 'Halaman detail draf tidak tampil');
   await sleep(500);
   const notes = [];
@@ -211,6 +222,7 @@ async function wizard({ itemId, descMode, descWord, title, promo, monet, rating,
   if (title && descMode) notes.push(await setDesc(title, descMode, descWord));
   if (itemId && await setThumb(itemId)) notes.push('thumbnail');
   if (promo) { await setPromo(promo === 'yes'); notes.push('promosi berbayar'); }
+  if (ai) { await setAI(ai === 'yes'); notes.push(ai === 'yes' ? 'AI: ya' : 'AI: tidak'); }
   let monetDone = false, ratingDone = false;
   const step = () => document.querySelector(`${D} [id^="step-badge"][aria-selected="true"]`)?.id
     || document.querySelector(D)?.getAttribute('workflow-step') || '';
