@@ -11,6 +11,8 @@ Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video c
 ## Download
 [**Download ZIP versi terbaru**](https://github.com/asopians/Potong-Klip-Video-YouTube/releases/latest/download/Potong-Klip-Video-YouTube.zip)
 
+[☕ Traktir kopi](https://saweria.co/sopians)
+
 ## Pasang
 1. Download ZIP di atas lalu ekstrak, jangan hapus foldernya
 2. Buka `chrome://extensions`, nyalakan **Mode developer**

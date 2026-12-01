@@ -267,6 +267,17 @@ async function wizard({ itemId, descMode, descWord, title, promo, ai, monet, rat
   const done = () => dlgBtn('done-button');
   await wait(() => inDlg('#done-button'), 10000, 'Halaman terakhir tidak tercapai');
   if (monet && !monetDone) throw new Error('Monetisasi tidak tampil, draf belum disimpan');
+  if (visibility === 'DRAFT') { // tutup tanpa Simpan: klip tetap draf
+    await sleep(2000); // beri waktu Studio menyimpan isi draf
+    const x = () => [...document.querySelectorAll(`${D} #ytcp-uploads-dialog-close-button button, ${D} button#ytcp-uploads-dialog-close-button, ${D} #ytcp-uploads-dialog-close-button`)].find((b) => vis(b) && on(b));
+    for (let k = 0; k < 3 && inDlg('#done-button'); k++) {
+      press(await stable(x, 15000, 'Tombol tutup draf tidak ditemukan'));
+      await wait(() => !inDlg('#done-button'), 10000);
+    }
+    if (inDlg('#done-button')) throw new Error('Dialog draf tidak tertutup');
+    if (rating && !ratingDone) notes.push('kuesioner rating tidak tampil');
+    return { msg: ['tetap draf', ...notes].join(', ') };
+  }
   if (visibility) await pick(await wait(() => inDlg(`tp-yt-paper-radio-button[name="${visibility}"]`), 10000, 'Pilihan visibilitas tidak ditemukan'));
   press(await stable(done, 60000, 'Tombol Simpan tidak aktif'));
   // Setelah Simpan: dialog "masih diproses" / bagikan -> klik Tutup dulu, baru refresh
