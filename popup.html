@@ -69,8 +69,8 @@ footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--car
 <p class="hint" id="sumVid"></p></section>
 <section><h2>Durasi dan jumlah</h2>
 <div class="grid">
-<div class="f"><label for="h">Durasi minimum</label><div class="u"><input id="h" type="number" min="0" value="1">jam<input id="m" type="number" min="0" max="59" value="0" aria-label="Menit">mnt</div></div>
-<div class="f"><label for="diff">Selisih acak maksimum</label><div class="u"><input id="diff" type="number" min="0" value="10">mnt</div></div>
+<div class="f" style="grid-column:1/-1"><label for="h">Durasi minimum</label><div class="u"><input id="h" type="number" min="0" value="0">jam<input id="m" type="number" min="0" max="59" value="0" aria-label="Menit">mnt<input id="s" type="number" min="0" max="59" value="0" aria-label="Detik">dtk</div></div>
+<div class="f" style="grid-column:1/-1"><label for="diffH">Selisih acak maksimum</label><div class="u"><input id="diffH" type="number" min="0" value="0">jam<input id="diff" type="number" min="0" value="0" aria-label="Menit selisih">mnt<input id="diffS" type="number" min="0" max="59" value="0" aria-label="Detik selisih">dtk</div></div>
 <div class="f"><label for="count">Klip per video</label><input id="count" type="number" min="1" value="1"></div>
 <div class="f"><label for="startAt">Mulai dari menit ke</label><input id="startAt" type="number" min="0" value="0"></div>
 </div>
@@ -79,7 +79,7 @@ footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--car
 <section><h2>Judul dan thumbnail</h2>
 <div id="items"></div>
 <div class="acts"><button id="add">+ Tambah judul</button><button id="addImg">+ Tambah thumbnail</button></div>
-<p class="hint">Dipakai urut dari atas, lalu berulang. Judul thumbnail diambil dari nama file.</p>
+<p class="hint">Dipakai urut dari atas, lalu berulang. Judul thumbnail diambil dari nama file. Gambar 2 MB ke atas dikompres otomatis.</p>
 <input id="files" type="file" accept="image/png,image/jpeg" multiple hidden></section>
 </div>
 <div class="col side">

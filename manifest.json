@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Potong Klip Video YouTube",
-  "version": "1.3.8",
+  "version": "1.3.14",
   "description": "YouTube Studio: buat draf klip video reguler dengan durasi dan selisih acak.",
   "permissions": ["storage", "unlimitedStorage", "tabs"],
   "host_permissions": ["https://studio.youtube.com/*"],

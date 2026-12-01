@@ -1,5 +1,5 @@
 const $ = (i) => document.getElementById(i);
-const F = ['ids', 'h', 'm', 'diff', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo', 'ai'];
+const F = ['ids', 'h', 'm', 's', 'diffH', 'diff', 'diffS', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo', 'ai'];
 const C = ['modeKlip', 'modeEditor', 'repeat', 'monet', 'rating'];
 chrome.storage.local.get('form').then(async ({ form = {} }) => {
   F.forEach((k) => { if (form[k] != null && typeof form[k] !== 'boolean') $(k).value = form[k]; });
@@ -31,12 +31,32 @@ function drawItems() {
   }));
 }
 let target = null;
+const MAX_THUMB = 2000000; // di bawah batas 2 MB YouTube
+async function shrink(f) {
+  const bmp = await createImageBitmap(f);
+  try {
+    for (const side of [1920, 1280, 960]) {
+      const k = Math.min(1, side / Math.max(bmp.width, bmp.height));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(bmp.width * k)); c.height = Math.max(1, Math.round(bmp.height * k));
+      const g = c.getContext('2d');
+      g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); // JPEG tidak punya transparansi
+      g.drawImage(bmp, 0, 0, c.width, c.height);
+      for (const quality of [.92, .85, .75, .65]) {
+        const b = await new Promise((ok) => c.toBlob(ok, 'image/jpeg', quality));
+        if (b && b.size < MAX_THUMB) return b;
+      }
+    }
+  } finally { bmp.close(); }
+  throw new Error('terlalu besar');
+}
 $('add').onclick = () => { items.push({ id: crypto.randomUUID(), title: '', img: '' }); saveItems(); drawItems(); };
 $('addImg').onclick = () => { target = null; $('files').multiple = true; $('files').click(); };
 $('files').onchange = async () => {
   for (const f of [...$('files').files]) {
-    if (f.size > 2 * 1024 * 1024) { alert(`${f.name}: lebih dari 2 MB, dilewati`); continue; }
-    const img = await new Promise((ok, no) => { const x = new FileReader(); x.onload = () => ok(x.result); x.onerror = no; x.readAsDataURL(f); });
+    let file = f;
+    try { if (f.size >= MAX_THUMB) file = await shrink(f); } catch { alert(`${f.name}: gambar tidak bisa dikompres, dilewati`); continue; }
+    const img = await new Promise((ok, no) => { const x = new FileReader(); x.onload = () => ok(x.result); x.onerror = no; x.readAsDataURL(file); });
     if (target) target.img = img;
     else items.push({ id: crypto.randomUUID(), title: f.name.replace(/\.[^.]+$/, '').replace(/[<>_]/g, ' ').trim().slice(0, 100), img });
   }
@@ -52,7 +72,7 @@ $('start').onclick = () => {
   if ($('modeEditor').checked) return alert('Mode Editor belum tersedia. Pilih Klip dulu.');
   const n = (k) => Math.max(0, Number($(k).value) || 0);
   const ids = parseIds();
-  const base = Math.round(n('h') * 3600 + n('m') * 60), diff = Math.round(n('diff') * 60);
+  const base = Math.round(n('h') * 3600 + n('m') * 60 + n('s')), diff = Math.round(n('diffH') * 3600 + n('diff') * 60 + n('diffS'));
   if (!ids.length) return alert('Isi minimal 1 video.');
   if (!base) return alert('Isi durasi klip.');
   const use = items.filter((x) => x.title.trim() || x.img).map((x) => ({ id: x.id, title: x.title.trim() }));
@@ -68,10 +88,10 @@ function summary() {
   $('modeHint').hidden = !$('modeEditor').checked;
   const n = (k) => Math.max(0, Number($(k).value) || 0);
   const f = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.round(s) % 60).padStart(2, '0')}`;
-  const base = n('h') * 3600 + n('m') * 60, v = parseIds().length, c = Math.max(1, Math.floor(n('count')));
+  const base = n('h') * 3600 + n('m') * 60 + n('s'), v = parseIds().length, c = Math.max(1, Math.floor(n('count')));
   const b = (t) => el('b', '', t);
   $('sumVid').replaceChildren(b(String(v)), ' video terbaca');
-  $('sumDur').replaceChildren('Tiap klip ', b(`${f(base)} sampai ${f(base + Math.max(0, n('diff') * 60 - 2))}`), ', maksimal ', b(`${v * c} klip`));
+  $('sumDur').replaceChildren('Tiap klip ', b(`${f(base)} sampai ${f(base + Math.max(0, n('diffH') * 3600 + n('diff') * 60 + n('diffS') - 2))}`), ', maksimal ', b(`${v * c} klip`));
   $('wordBox').hidden = $('descMode').value !== 'replace';
 }
 document.addEventListener('input', summary);

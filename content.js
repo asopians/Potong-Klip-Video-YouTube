@@ -36,7 +36,7 @@ const label = () => (q('ytve-video-highlight-options-panel #duration-label')?.in
 
 async function openEditor() {
   // Daftar klip kosong -> tombol filled di tengah; sudah ada klip -> tombol tonal di atas.
-  const inMain = (kind) => [...document.querySelectorAll(`#main.ytcpEntityPageMain button.ytcpButtonShapeImpl--${kind}, .ytcpEntityPageMain button.ytcpButtonShapeImpl--${kind}`)]
+  const inMain = (kind) => [...document.querySelectorAll(`:is(.ytcpEntityPageMain, #main.ytcp-entity-page, ytcp-entity-page #main) button.ytcpButtonShapeImpl--${kind}`)]
     .find((b) => vis(b) && on(b) && !b.closest('[role=dialog], ytcp-dialog, ytcp-feature-discovery-callout, ytve-editor, ytve-control-bar'));
   const find = () => {
     const filled = inMain('filled');
@@ -69,11 +69,15 @@ async function seek(t) {
     i.dispatchEvent(new KeyboardEvent(k, { key: 'Enter', code: 'Enter', keyCode: 13, which: 13, bubbles: true, composed: true, cancelable: true }));
   i.dispatchEvent(new Event('change', { bubbles: true }));
   i.blur();
-  const nums = (s) => s.split(/\D+/).filter(Boolean).slice(0, 3).map(Number).join(':');
+  // Format Studio: [jam:]menit:detik:frame. Kolom jam hilang untuk video di bawah 1 jam.
+  const parts = (s) => s.split(/\D+/).filter(Boolean).map(Number);
+  const total = (a) => a.reduce((n, x) => n * 60 + x, 0);
+  const goal = total(parts(t));
+  const secs = (s) => { const a = parts(s); return a.length >= 3 ? total(a.slice(0, -1)) : NaN; };
   // lanjut begitu titik pemutaran benar-benar pindah
-  await wait(() => nums(document.querySelector('ytve-timeline-markers #playhead #label, #playhead ytve-playhead #label, ytve-playhead #label')?.textContent || '') === nums(want), 2000);
+  await wait(() => secs(document.querySelector('ytve-timeline-markers #playhead #label, #playhead ytve-playhead #label, ytve-playhead #label')?.textContent || '') === goal, 2000);
   await sleep(200);
-  if (nums(q(TIME).value) !== nums(want)) throw new Error(`Waktu ${t} ditolak (terbaca ${q(TIME).value})`);
+  if (secs(q(TIME).value) !== goal) throw new Error(`Waktu ${t} ditolak (terbaca ${q(TIME).value})`);
 }
 async function setClip({ from, to }) {
   const before = label();
