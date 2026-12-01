@@ -43,8 +43,14 @@ async function openEditor() {
     if (filled) return filled;
     return inMain('tonal');
   };
-  (await stable(find, 45000, 'Tombol Buat klip tidak ditemukan')).click();
-  (await stable(() => q('ytcp-text-menu #text-item-0'), 10000, 'Menu klip tidak terbuka')).click();
+  // Klik pertama bisa hilang saat Studio belum siap: ulangi selama menu belum terbuka
+  const menu = () => q('ytcp-text-menu #text-item-0');
+  for (let k = 0; k < 4 && !menu(); k++) {
+    const b = await stable(find, 30000, 'Tombol Buat klip tidak ditemukan');
+    if (k % 2) press(b); else b.click();
+    await wait(menu, 3000);
+  }
+  (await stable(menu, 3000, 'Menu klip tidak terbuka setelah 4 kali klik')).click();
   // Rentang waktu tertutup -> buka dulu
   await wait(() => q('ytve-toolbar') || q('#set-as-start-button'), 60000);
   await wait(() => q('#set-as-start-button'), 2000);
