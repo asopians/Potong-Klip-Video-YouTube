@@ -85,6 +85,7 @@ $('stop').onclick = () => chrome.runtime.sendMessage({ type: 'STOP' });
 $('reset').onclick = () => confirm('Hapus catatan klip? Pemotongan akan mulai dari awal lagi.') && chrome.runtime.sendMessage({ type: 'RESET' });
 const parseIds = () => [...new Set($('ids').value.split(/\s+/).map((s) => (s.match(/(?:video\/|v=|youtu\.be\/|live\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/))?.[1]).filter(Boolean))];
 function summary() {
+  $('optDraft').disabled = $('modeEditor').checked;
   $('modeHint').hidden = !$('modeEditor').checked;
   const n = (k) => Math.max(0, Number($(k).value) || 0);
   const f = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.round(s) % 60).padStart(2, '0')}`;
