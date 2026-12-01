@@ -45,6 +45,9 @@ button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.45;c
 dialog{border:1px solid var(--line);border-radius:14px;background:var(--card);color:var(--ink);padding:24px;width:min(440px,calc(100vw - 32px))}dialog::backdrop{background:#0009}dialog p{margin:0}.cta{background:var(--ac);color:var(--acink);font-weight:600;text-decoration:none;border-radius:8px;padding:8px 16px}
 footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--card);border-top:1px solid var(--line);color:var(--mut);padding:10px 20px}footer b{color:var(--ink)}footer a{color:var(--ac);font-weight:600}
 .side{grid-template-rows:auto 1fr}.logbox{display:flex;flex-direction:column;min-height:260px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0;background:var(--field);border:1px solid var(--line);border-radius:10px}
+.seg label{position:relative;text-align:center;padding:8px;border-radius:7px;cursor:pointer;color:var(--mut)}.seg input{position:absolute;opacity:0}
+.seg label:has(:checked){background:var(--ac);color:var(--acink);font-weight:600}.seg label:has(:focus-visible){outline:2px solid var(--ac);outline-offset:2px}
 [hidden]{display:none!important}
 @media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:520px){.row{grid-template-columns:20px 72px minmax(0,1fr)}.th{width:72px}.row button{grid-column:span 1}}
@@ -58,6 +61,9 @@ footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--car
 </div></header>
 <main>
 <div class="col">
+<section><h2>Cara potong</h2>
+<div class="seg" role="radiogroup" aria-label="Cara potong"><label><input type="radio" name="mode" id="modeKlip" checked>Klip</label><label><input type="radio" name="mode" id="modeEditor">Editor</label></div>
+<p class="hint" id="modeHint" hidden>Mode Editor belum tersedia. Pilih Klip untuk mulai.</p></section>
 <section><h2>Video master</h2>
 <div class="f"><label for="ids">URL atau ID, satu per baris. Dipotong bergantian sesuai urutan.</label><textarea id="ids" placeholder="https://youtu.be/..."></textarea></div>
 <p class="hint" id="sumVid"></p></section>

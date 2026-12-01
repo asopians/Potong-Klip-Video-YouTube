@@ -1,6 +1,6 @@
 const $ = (i) => document.getElementById(i);
 const F = ['ids', 'h', 'm', 'diff', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo', 'ai'];
-const C = ['repeat', 'monet', 'rating'];
+const C = ['modeKlip', 'modeEditor', 'repeat', 'monet', 'rating'];
 chrome.storage.local.get('form').then(async ({ form = {} }) => {
   F.forEach((k) => { if (form[k] != null && typeof form[k] !== 'boolean') $(k).value = form[k]; });
   C.forEach((k) => { if (form[k] != null) $(k).checked = !!form[k]; });
@@ -49,6 +49,7 @@ chrome.storage.local.get(['items', 'form']).then((s) => {
 });
 document.addEventListener('input', () => chrome.storage.local.set({ form: Object.fromEntries([...F.map((k) => [k, $(k).value]), ...C.map((k) => [k, $(k).checked])]) }));
 $('start').onclick = () => {
+  if ($('modeEditor').checked) return alert('Mode Editor belum tersedia. Pilih Klip dulu.');
   const n = (k) => Math.max(0, Number($(k).value) || 0);
   const ids = parseIds();
   const base = Math.round(n('h') * 3600 + n('m') * 60), diff = Math.round(n('diff') * 60);
@@ -64,6 +65,7 @@ $('stop').onclick = () => chrome.runtime.sendMessage({ type: 'STOP' });
 $('reset').onclick = () => confirm('Hapus catatan klip? Pemotongan akan mulai dari awal lagi.') && chrome.runtime.sendMessage({ type: 'RESET' });
 const parseIds = () => [...new Set($('ids').value.split(/\s+/).map((s) => (s.match(/(?:video\/|v=|youtu\.be\/|live\/)([\w-]{11})/) || s.match(/^([\w-]{11})$/))?.[1]).filter(Boolean))];
 function summary() {
+  $('modeHint').hidden = !$('modeEditor').checked;
   const n = (k) => Math.max(0, Number($(k).value) || 0);
   const f = (s) => `${Math.floor(s / 3600)}:${String(Math.floor(s / 60) % 60).padStart(2, '0')}:${String(Math.round(s) % 60).padStart(2, '0')}`;
   const base = n('h') * 3600 + n('m') * 60, v = parseIds().length, c = Math.max(1, Math.floor(n('count')));
