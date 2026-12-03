@@ -60,10 +60,6 @@ async function prepare(id, n, start, c) {
       if (stop) throw new Error('Dihentikan');
       if (!info || info.error) throw new Error(info?.error || 'Tidak ada jawaban');
       let p = planClip(start, info.duration, c.base, c.diff);
-      if (!p && c.repeat) { // video habis: ambil bagian mulai dari titik acak
-        const room = Math.floor(info.duration) - c.base - c.startAt;
-        if (room >= 0) p = planClip(c.startAt + Math.floor(Math.random() * (room + 1)), info.duration, c.base, c.diff);
-      }
       if (!p) return null;
       await log(`${id} klip ${n}: ${hms(p.start)} → ${hms(p.end)} (durasi ${hms(p.end - p.start)})`);
       const r = await ask({ type: 'SET_CLIP', from: hms(p.start), to: hms(p.end) }, 90000);
@@ -93,11 +89,11 @@ async function run(c) {
     for (let n = 1; n <= c.count && left.size; n++) {
       for (const id of [...left]) { // urutan sesuai daftar URL
         const { history = {} } = await chrome.storage.local.get('history');
-        const start = Math.max(c.startAt, ...(history[id] || []).map((x) => x.end));
+        const start = c.startAt; // semua klip mulai dari titik yang sama, hanya durasinya yang acak
         let p;
         try { p = await prepare(id, n, start, c); }
         catch (e) { if (stop) throw e; state.failed++; left.delete(id); await log(`GAGAL ${id}: ${e.message}`); continue; }
-        if (!p) { await log(`${id}: sisa video tidak cukup, video ini selesai`); left.delete(id); continue; }
+        if (!p) { await log(`${id}: video lebih pendek dari menit mulai + durasi, dilewati`); left.delete(id); continue; }
         if (c.test) { await log('Mode uji: draf tidak dibuat. Tab dibiarkan untuk diperiksa.'); left.delete(id); continue; }
         await log('Klik Buat draf...');
         const s = await ask({ type: 'SAVE' }, 30000);
