@@ -1,4 +1,4 @@
-// Kuota harian lewat server MCS: gratis 10 klip/hari, serial lisensi MCS aktif = tanpa batas.
+// Kuota harian lewat server MCS: gratis 50 klip/hari, serial lisensi MCS aktif = tanpa batas.
 const MCS_API = 'https://mcs.sopian.web.id/api/clip/';
 async function deviceId() {
   const { device } = await chrome.storage.local.get('device');

@@ -127,6 +127,7 @@ function showQuota(q, err) {
   if (err) $('acct').replaceChildren(el('span', '', err));
   else if (q.unlimited) $('acct').replaceChildren('Lisensi ', b(q.account.serial), ': ', b('tanpa batas'), q.account.until ? ` · aktif sampai ${q.account.until}` : '');
   else $('acct').replaceChildren(q.account?.problem ? `${q.account.problem} · Gratis: ` : 'Gratis: ', 'sisa ', b(`${q.remaining} dari ${q.limit}`), ' klip hari ini');
+  if (q?.limit) $('freeHint').textContent = `Gratis ${q.limit} klip per hari, dihitung bersama untuk semua profil di jaringan yang sama.`;
   $('login').hidden = !!q?.account;
   $('acctActs').hidden = !q?.account;
 }

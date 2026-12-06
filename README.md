@@ -9,7 +9,7 @@ Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video c
 - Monetisasi, promosi berbayar, penggunaan AI, rating iklan, visibilitas
 
 ## Jatah klip
-- Gratis: 10 klip per hari, reset 00.00 WIB
+- Gratis: 50 klip per hari, reset 00.00 WIB, dihitung bersama untuk semua profil browser di jaringan yang sama
 - Tanpa batas: masukkan serial lisensi MCS yang aktif di kotak **Lisensi MCS**
 - Butuh internet untuk memeriksa jatah ke server MCS
 
