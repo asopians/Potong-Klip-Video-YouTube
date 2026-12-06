@@ -82,6 +82,11 @@ footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--car
 <input id="files" type="file" accept="image/png,image/jpeg" multiple hidden></section>
 </div>
 <div class="col side">
+<section><h2>Lisensi MCS</h2>
+<p id="acct" class="hint" style="margin:0 0 10px">Memeriksa jatah...</p>
+<form id="login" class="u"><input id="serial" type="text" autocomplete="off" spellcheck="false" placeholder="Serial lisensi MCS" aria-label="Serial lisensi MCS"><button id="doLogin" type="submit">Pasang</button></form>
+<div class="acts" id="acctActs" hidden><button id="logout">Lepas lisensi</button></div>
+<p class="hint">Gratis 10 klip per hari. Masukkan serial lisensi MCS untuk tanpa batas. <a href="https://mcs.sopian.web.id" target="_blank" rel="noopener">Beli lisensi</a></p></section>
 <section><h2>Setelan upload</h2>
 <div class="f"><label for="descMode">Judul di deskripsi</label><select id="descMode"><option value="">Tidak diubah</option><option value="top">Taruh paling atas</option><option value="replace">Ganti kata</option></select></div>
 <div class="f" id="wordBox"><label for="descWord">Kata yang diganti judul</label><input id="descWord" type="text"></div>
@@ -101,5 +106,6 @@ footer{position:sticky;bottom:0;z-index:2;text-align:center;background:var(--car
 <div class="acts"><a class="cta" href="https://mcs.sopian.web.id" target="_blank" rel="noopener">Kunjungi mcs.sopian.web.id</a><button id="promoClose">Tutup</button></div>
 <p class="hint">Menutup otomatis dalam <span id="promoSec">10</span> detik</p>
 </dialog>
+<script src="api.js"></script>
 <script src="popup.js"></script>
 </html>

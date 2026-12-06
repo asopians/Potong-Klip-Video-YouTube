@@ -1,4 +1,4 @@
-importScripts('plan.js');
+importScripts('plan.js', 'api.js');
 let stop = false, state = null, tabId = null;
 const raw = (ms) => new Promise((r) => setTimeout(r, ms));
 async function sleep(ms) {
@@ -95,6 +95,10 @@ async function run(c) {
         catch (e) { if (stop) throw e; state.failed++; left.delete(id); await log(`GAGAL ${id}: ${e.message}`); continue; }
         if (!p) { await log(`${id}: video lebih pendek dari menit mulai + durasi, dilewati`); left.delete(id); continue; }
         if (c.test) { await log('Mode uji: draf tidak dibuat. Tab dibiarkan untuk diperiksa.'); left.delete(id); continue; }
+        try { // jatah dipakai tepat sebelum draf dibuat
+          const q = await mcs('use');
+          if (!q.unlimited) await log(`Jatah gratis: sisa ${q.remaining} klip hari ini`);
+        } catch (e) { await log('BERHENTI: ' + e.message); throw new Error('Berhenti: jatah klip tidak tersedia'); }
         await log('Klik Buat draf...');
         const s = await ask({ type: 'SAVE' }, 30000);
         if (!s || s.error) { state.failed++; tabId = null; await log('PERIKSA MANUAL: ' + (s?.error || 'tidak ada jawaban')); throw new Error('Berhenti agar tidak membuat draf ganda'); }

@@ -8,6 +8,11 @@ Extension Chrome untuk membuat klip video reguler di YouTube Studio dari video c
 - Judul + thumbnail berurutan, judul ke deskripsi
 - Monetisasi, promosi berbayar, penggunaan AI, rating iklan, visibilitas
 
+## Jatah klip
+- Gratis: 10 klip per hari, reset 00.00 WIB
+- Tanpa batas: masukkan serial lisensi MCS yang aktif di kotak **Lisensi MCS**
+- Butuh internet untuk memeriksa jatah ke server MCS
+
 ## Download
 [**Download ZIP versi terbaru**](https://github.com/asopians/Potong-Klip-Video-YouTube/releases/latest/download/Potong-Klip-Video-YouTube.zip)
 

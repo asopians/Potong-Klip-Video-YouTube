@@ -120,3 +120,25 @@ if (new URLSearchParams(location.search).has('welcome')) {
   $('promoClose').onclick = () => d.close();
   d.showModal();
 }
+
+// ---------- Lisensi MCS & jatah harian ----------
+function showQuota(q, err) {
+  const b = (t) => el('b', '', t);
+  if (err) $('acct').replaceChildren(el('span', '', err));
+  else if (q.unlimited) $('acct').replaceChildren('Lisensi ', b(q.account.serial), ': ', b('tanpa batas'), q.account.until ? ` · aktif sampai ${q.account.until}` : '');
+  else $('acct').replaceChildren(q.account?.problem ? `${q.account.problem} · Gratis: ` : 'Gratis: ', 'sisa ', b(`${q.remaining} dari ${q.limit}`), ' klip hari ini');
+  $('login').hidden = !!q?.account;
+  $('acctActs').hidden = !q?.account;
+}
+const refreshQuota = () => mcs('status').then((q) => showQuota(q), (e) => showQuota(null, e.message));
+refreshQuota();
+$('login').onsubmit = async (e) => {
+  e.preventDefault();
+  if (!$('serial').value.trim()) return;
+  $('doLogin').disabled = true;
+  try { showQuota(await mcs('license', { serial: $('serial').value.trim() })); $('serial').value = ''; }
+  catch (x) { alert(x.message); }
+  finally { $('doLogin').disabled = false; }
+};
+$('logout').onclick = async () => { if (!confirm('Lepas lisensi dari browser ini?')) return; await mcs('unlink').catch(() => {}); refreshQuota(); };
+chrome.storage.onChanged.addListener((c) => { if (c.quota?.newValue) showQuota(c.quota.newValue); });
