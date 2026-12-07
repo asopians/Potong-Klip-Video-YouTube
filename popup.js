@@ -1,4 +1,9 @@
 const $ = (i) => document.getElementById(i);
+const CODE = '1.4.2'; // harus sama dengan CODE di background.js
+// File di disk sudah baru tapi extension belum di-Reload -> proses potong masih kode lama
+const stale = () => chrome.runtime.sendMessage({ type: 'VER' }).then((v) => v !== CODE, () => true);
+const STALE = 'Extension belum di-Reload: proses potong masih memakai versi lama. Buka chrome://extensions, klik Reload (↻) di Potong Klip Video YouTube, lalu buka lagi halaman ini.';
+stale().then((s) => { if (s) { $('staleBox').hidden = false; $('start').disabled = true; } });
 const F = ['ids', 'h', 'm', 's', 'diffH', 'diff', 'diffS', 'count', 'startAt', 'descMode', 'descWord', 'visibility', 'promo', 'ai'];
 const C = ['modeKlip', 'modeEditor', 'monet', 'rating'];
 chrome.storage.local.get('form').then(async ({ form = {} }) => {
@@ -68,7 +73,8 @@ chrome.storage.local.get(['items', 'form']).then((s) => {
   drawItems();
 });
 document.addEventListener('input', () => chrome.storage.local.set({ form: Object.fromEntries([...F.map((k) => [k, $(k).value]), ...C.map((k) => [k, $(k).checked])]) }));
-$('start').onclick = () => {
+$('start').onclick = async () => {
+  if (await stale()) return alert(STALE);
   if ($('modeEditor').checked) return alert('Mode Editor belum tersedia. Pilih Klip dulu.');
   const n = (k) => Math.max(0, Number($(k).value) || 0);
   const ids = parseIds();
@@ -99,7 +105,7 @@ document.addEventListener('input', summary);
 async function render() {
   const { state } = await chrome.storage.local.get('state');
   const run = !!state?.running, log = $('log');
-  $('start').disabled = run; $('stop').disabled = !run;
+  $('start').disabled = run || !$('staleBox').hidden; $('stop').disabled = !run;
   $('status').textContent = run ? 'Berjalan' : 'Siap'; $('status').classList.toggle('on', run);
   $('nDone').textContent = state?.done || 0; $('nFail').textContent = state?.failed || 0;
   const lines = state?.log || [];

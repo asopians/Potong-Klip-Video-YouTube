@@ -1,4 +1,5 @@
 importScripts('plan.js', 'api.js');
+const CODE = '1.4.2'; // harus sama dengan CODE di popup.js
 let stop = false, state = null, tabId = null;
 const raw = (ms) => new Promise((r) => setTimeout(r, ms));
 async function sleep(ms) {
@@ -134,7 +135,8 @@ chrome.action.onClicked.addListener((t) => { // halaman penuh, supaya pemilih fi
     else chrome.tabs.create({ url: 'popup.html' + (v ? '?v=' + v : '') });
   });
 });
-chrome.runtime.onMessage.addListener((m) => {
+chrome.runtime.onMessage.addListener((m, _s, reply) => {
+  if (m.type === 'VER') { reply(CODE); return; }
   if (m.type === 'START' && !state?.running) run(m);
   if (m.type === 'STOP') { stop = true; if (tabId) chrome.tabs.sendMessage(tabId, { type: 'ABORT' }).catch(() => {}); }
   if (m.type === 'RESET') chrome.storage.local.remove('history');
