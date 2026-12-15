@@ -1,5 +1,5 @@
 importScripts('plan.js', 'api.js');
-const CODE = '1.4.2'; // harus sama dengan CODE di popup.js
+const CODE = '1.4.3'; // harus sama dengan CODE di popup.js
 let stop = false, state = null, tabId = null;
 const raw = (ms) => new Promise((r) => setTimeout(r, ms));
 async function sleep(ms) {

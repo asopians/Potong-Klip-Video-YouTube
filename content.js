@@ -22,7 +22,24 @@ async function stable(fn, ms, err) {
   }, ms, err);
 }
 const btn = (id) => [...document.querySelectorAll('button')].find((b) => vis(b) && on(b) && b.closest('#' + id));
-const draftBtn = () => [...document.querySelectorAll('button')].find((b) => vis(b) && on(b) && b.closest('ytve-control-bar #save-button, #save-button.ytve-control-bar'));
+// Buat draf: Studio punya beberapa tampilan, dicek berurutan:
+// 1. IF tampilan lama: #save-button di control bar
+// 2. ELSE IF tampilan baru: ytcp-button.ytveControlBarSaveButton
+// 3. ELSE tombol filled di judul halaman, hanya saat editor klip terbuka (bukan tombol Buat klip di daftar)
+const btnIn = (sel) => [...document.querySelectorAll('button')].find((b) => vis(b) && on(b) && b.closest(sel));
+const draftOld = () => {
+  const a = btnIn('ytve-control-bar #save-button, #save-button.ytve-control-bar');
+  if (a) return a;
+  const b = btnIn('ytcp-button.ytveControlBarSaveButton, .ytveControlBarSaveButton');
+  if (b) return b;
+  return null;
+};
+const draftNew = () => {
+  if (!q('#set-as-start-button') && !q('ytve-editor') && !q('ytve-toolbar')) return null;
+  return [...document.querySelectorAll(':is(.ytcpEntityPageMain, #main.ytcp-entity-page, ytcp-entity-page #main) ytcp-button-shape button.ytcpButtonShapeImpl--filled')]
+    .find((b) => vis(b) && on(b) && !b.closest('[role=dialog], ytcp-dialog, ytcp-uploads-dialog, ytcp-feature-discovery-callout, ytve-editor, ytve-control-bar, ytve-toolbar, ytve-video-highlight-options-panel'));
+};
+const draftBtn = () => draftOld() || draftNew();
 function press(b) {
   b.scrollIntoView({ block: 'center' });
   const r = b.getBoundingClientRect();
@@ -93,7 +110,13 @@ async function setClip({ from, to }) {
   await sleep(250);
   await seek(to);
   press(await stable(() => btn('set-as-end-button'), 8000, 'Tombol Akhiri di sini tidak aktif'));
-  await wait(() => label() !== before && /\d/.test(label()) && draftBtn(), 10000, 'Pilihan klip tidak diterima Studio');
+  const okClip = await wait(() => label() !== before && /\d/.test(label()) && draftBtn(), 10000);
+  if (!okClip) {
+    const d = (e) => e ? `${e.tagName.toLowerCase()}#${e.id}.${[...e.classList].join('.')}`.slice(0, 120) : '-';
+    const filled = [...document.querySelectorAll('button.ytcpButtonShapeImpl--filled')].filter(vis)
+      .map((b) => `${b.getAttribute('aria-disabled')}@${d(b.parentElement?.parentElement)}<${d(b.parentElement?.parentElement?.parentElement)}`).join(' | ');
+    throw new Error(`Pilihan klip tidak diterima Studio [label sebelum="${before}" sesudah="${label()}" lama=${!!draftOld()} baru=${!!draftNew()} filled: ${filled || 'tidak ada'}]`);
+  }
   return { label: label() };
 }
 async function saveDraft() {

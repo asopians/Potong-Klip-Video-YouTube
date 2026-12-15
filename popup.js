@@ -1,5 +1,5 @@
 const $ = (i) => document.getElementById(i);
-const CODE = '1.4.2'; // harus sama dengan CODE di background.js
+const CODE = '1.4.3'; // harus sama dengan CODE di background.js
 // File di disk sudah baru tapi extension belum di-Reload -> proses potong masih kode lama
 const stale = () => chrome.runtime.sendMessage({ type: 'VER' }).then((v) => v !== CODE, () => true);
 const STALE = 'Extension belum di-Reload: proses potong masih memakai versi lama. Buka chrome://extensions, klik Reload (↻) di Potong Klip Video YouTube, lalu buka lagi halaman ini.';
